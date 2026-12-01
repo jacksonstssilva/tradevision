@@ -1,0 +1,413 @@
+<div class="tv-dashboard">
+  <!-- PAGE HEADER -->
+  <header class="tv-header">
+    <div class="tv-header-left">
+      <button type="button" class="tv-btn-back">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+
+      <div class="tv-heading">
+        <span class="tv-eyebrow"> OPERAÇÕES </span>
+
+        <h1 class="tv-page-title">Cadastrar Operação</h1>
+
+        <span class="tv-page-description">
+          Registre os detalhes da sua operação para acompanhar sua performance.
+        </span>
+      </div>
+    </div>
+
+    <div class="tv-header-status">
+      <span class="tv-status-dot"></span>
+      Registro manual
+    </div>
+  </header>
+
+  <!-- MAIN CARD -->
+
+  <div class="tv-card-main">
+    <form class="tv-form" (ngSubmit)="salvar()">
+      <!-- OPERAÇÃO -->
+
+      <section class="tv-section">
+        <div class="tv-section-heading">
+          <div class="tv-section-number">01</div>
+
+          <div>
+            <h2>Identificação</h2>
+
+            <span> Selecione o ativo e informe a data da operação. </span>
+          </div>
+        </div>
+
+        <!-- ATIVO -->
+
+        <div class="tv-form-group">
+          <label class="tv-form-label"> Ativo </label>
+
+          <div class="tv-asset-selector">
+            <button
+              type="button"
+              class="tv-pill-btn"
+              [class.active]="trade.ativo === 'WDO'"
+              (click)="selecionarAtivo('WDO')"
+            >
+              <span class="tv-asset-icon tv-asset-icon--blue"> $ </span>
+
+              <span>
+                <strong>WDO</strong>
+                <small>Dólar futuro</small>
+              </span>
+
+              <span class="tv-check" *ngIf="trade.ativo === 'WDO'"> ✓ </span>
+            </button>
+
+            <button
+              type="button"
+              class="tv-pill-btn"
+              [class.active]="trade.ativo === 'WIN'"
+              (click)="selecionarAtivo('WIN')"
+            >
+              <span class="tv-asset-icon tv-asset-icon--orange"> ◇ </span>
+
+              <span>
+                <strong>WIN</strong>
+                <small>Índice futuro</small>
+              </span>
+
+              <span class="tv-check" *ngIf="trade.ativo === 'WIN'"> ✓ </span>
+            </button>
+
+            <button
+              type="button"
+              class="tv-pill-btn"
+              [class.active]="trade.ativo === 'INTERNACIONAL'"
+              (click)="selecionarAtivo('INTERNACIONAL')"
+            >
+              <span class="tv-asset-icon tv-asset-icon--purple"> ◈ </span>
+
+              <span>
+                <strong>INTERNACIONAL</strong>
+                <small>Mercados globais</small>
+              </span>
+
+              <span class="tv-check" *ngIf="trade.ativo === 'INTERNACIONAL'"> ✓ </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- DATA -->
+
+        <div class="tv-grid tv-grid-1">
+          <div class="tv-field">
+            <label> Data da operação </label>
+
+            <input type="date" class="tv-input" name="data" [(ngModel)]="trade.data" />
+          </div>
+        </div>
+      </section>
+
+      <!-- EXECUÇÃO -->
+
+      <section class="tv-section">
+        <div class="tv-section-heading">
+          <div class="tv-section-number">02</div>
+
+          <div>
+            <h2>Execução</h2>
+
+            <span> Informe os dados de entrada e saída da operação. </span>
+          </div>
+        </div>
+
+        <!-- WDO -->
+
+        <div *ngIf="trade.ativo === 'WDO'">
+          <div class="tv-grid tv-grid-2">
+            <div class="tv-field">
+              <label> Hora de Entrada </label>
+
+              <div class="tv-input-container">
+                <input
+                  type="time"
+                  class="tv-input"
+                  name="horaEntrada"
+                  [(ngModel)]="trade.horaEntrada"
+                />
+
+                <i class="bi bi-clock tv-input-icon"></i>
+              </div>
+            </div>
+
+            <div class="tv-field">
+              <label> Hora de Saída </label>
+
+              <div class="tv-input-container">
+                <input
+                  type="time"
+                  class="tv-input"
+                  name="horaSaida"
+                  [(ngModel)]="trade.horaSaida"
+                />
+
+                <i class="bi bi-clock tv-input-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="tv-grid tv-grid-2">
+            <div class="tv-field">
+              <label> Preço de Entrada </label>
+
+              <div class="tv-input-container">
+                <input
+                  type="number"
+                  class="tv-input"
+                  name="entrada"
+                  step="0.5"
+                  [(ngModel)]="trade.entrada"
+                  (input)="calcular()"
+                />
+              </div>
+            </div>
+
+            <div class="tv-field">
+              <label> Preço de Saída </label>
+
+              <div class="tv-input-container">
+                <input
+                  type="number"
+                  class="tv-input"
+                  name="saida"
+                  step="0.5"
+                  [(ngModel)]="trade.saida"
+                  (input)="calcular()"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WIN -->
+
+        <div *ngIf="trade.ativo === 'WIN'">
+          <div class="tv-grid tv-grid-1">
+            <div class="tv-field">
+              <label> Pontos da operação </label>
+
+              <input
+                type="number"
+                class="tv-input"
+                name="pontos"
+                [(ngModel)]="trade.pontos"
+                (input)="calcular()"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div *ngIf="trade.ativo === 'INTERNACIONAL'">
+        <!-- MERCADO -->
+
+        <div class="tv-form-group">
+          <label class="tv-form-label"> Mercado </label>
+
+          <div class="tv-asset-selector">
+            <button
+              type="button"
+              class="tv-pill-btn"
+              [class.active]="trade.mercado === 'SP500'"
+              (click)="trade.mercado = 'SP500'"
+            >
+              <span class="tv-asset-icon tv-asset-icon--blue"> S </span>
+
+              <span>
+                <strong>S&P 500</strong>
+                <small>Índice americano</small>
+              </span>
+
+              <span class="tv-check" *ngIf="trade.mercado === 'SP500'"> ✓ </span>
+            </button>
+
+            <button
+              type="button"
+              class="tv-pill-btn"
+              [class.active]="trade.mercado === 'NASDAQ'"
+              (click)="trade.mercado = 'NASDAQ'"
+            >
+              <span class="tv-asset-icon tv-asset-icon--blue"> N </span>
+
+              <span>
+                <strong>Nasdaq</strong>
+                <small>Índice tecnológico</small>
+              </span>
+
+              <span class="tv-check" *ngIf="trade.mercado === 'NASDAQ'"> ✓ </span>
+            </button>
+
+            <button
+              type="button"
+              class="tv-pill-btn"
+              [class.active]="trade.mercado === 'OURO'"
+              (click)="trade.mercado = 'OURO'"
+            >
+              <span class="tv-asset-icon tv-asset-icon--orange"> Au </span>
+
+              <span>
+                <strong>Ouro</strong>
+                <small>Gold</small>
+              </span>
+
+              <span class="tv-check" *ngIf="trade.mercado === 'OURO'"> ✓ </span>
+            </button>
+
+            <button
+              type="button"
+              class="tv-pill-btn"
+              [class.active]="trade.mercado === 'PETROLEO'"
+              (click)="trade.mercado = 'PETROLEO'"
+            >
+              <span class="tv-asset-icon tv-asset-icon--orange"> O </span>
+
+              <span>
+                <strong>Petróleo</strong>
+                <small>Crude Oil</small>
+              </span>
+
+              <span class="tv-check" *ngIf="trade.mercado === 'PETROLEO'"> ✓ </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- VALOR EM DÓLARES -->
+
+        <div class="tv-grid tv-grid-1">
+          <div class="tv-field">
+            <label> Valor da operação </label>
+
+            <div class="tv-input-container">
+              <input
+                type="number"
+                class="tv-input"
+                name="valorDolar"
+                min="0"
+                step="0.01"
+                placeholder="0,00"
+                [(ngModel)]="trade.valorDolar"
+              />
+
+              <span class="tv-input-prefix"> US$ </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTADO -->
+
+      <section class="tv-section tv-result-section">
+        <div class="tv-section-heading">
+          <div class="tv-section-number">03</div>
+
+          <div>
+            <h2>Resultado</h2>
+
+            <span> Confirme o resultado financeiro da operação. </span>
+          </div>
+        </div>
+
+        <div class="tv-result-grid">
+          <!-- RESULTADO FINANCEIRO -->
+
+          <div class="tv-result-card">
+            <div class="tv-result-label">RESULTADO FINANCEIRO</div>
+
+            <div class="tv-result-value" [class.tv-result-loss]="trade.resultado < 0">
+              {{ trade.resultado >= 0 ? '+' : '' }}
+
+              <ng-container *ngIf="trade.ativo === 'INTERNACIONAL'; else resultadoReal">
+                US$ {{ trade.resultado | number: '1.2-2' }}
+              </ng-container>
+
+              <ng-template #resultadoReal> R$ {{ trade.resultado | number: '1.2-2' }} </ng-template>
+            </div>
+
+            <span class="tv-result-caption"> Resultado calculado automaticamente </span>
+          </div>
+
+          <!-- STATUS -->
+
+          <div class="tv-status-card">
+            <label> Status da operação </label>
+
+            <div class="tv-toggle-group">
+              <button
+                type="button"
+                class="tv-toggle-btn tv-toggle-btn--gain"
+                [class.active]="trade.status === 'GAIN'"
+                (click)="trade.status = 'GAIN'; calcular()"
+              >
+                <span class="tv-toggle-icon"> ↑ </span>
+
+                <span> Gain </span>
+              </button>
+
+              <button
+                type="button"
+                class="tv-toggle-btn tv-toggle-btn--loss"
+                [class.active]="trade.status === 'LOSS'"
+                (click)="trade.status = 'LOSS'; calcular()"
+              >
+                <span class="tv-toggle-icon"> ↓ </span>
+
+                <span> Loss </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OBSERVAÇÃO -->
+
+      <section class="tv-section tv-notes-section">
+        <div class="tv-section-heading">
+          <div class="tv-section-number">04</div>
+
+          <div>
+            <h2>Observações</h2>
+
+            <span> Registre informações importantes sobre o trade. </span>
+          </div>
+        </div>
+
+        <div class="tv-field">
+          <label> Anotações da operação </label>
+
+          <textarea
+            rows="5"
+            class="tv-textarea"
+            name="observacao"
+            placeholder="Ex.: Entrada após rompimento, contexto do mercado, erro cometido, estratégia utilizada..."
+            [(ngModel)]="trade.observacao"
+          ></textarea>
+
+          <span class="tv-helper">
+            Use este espaço para registrar seu contexto e aprendizado.
+          </span>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+
+      <footer class="tv-form-footer">
+        <button type="button" class="tv-btn tv-btn--cancel">Cancelar</button>
+
+        <button type="submit" class="tv-btn tv-btn--submit">
+          <i class="bi bi-check2"></i>
+
+          Salvar Operação
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>

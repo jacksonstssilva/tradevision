@@ -1,0 +1,243 @@
+<div class="dashboard">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="page-heading">
+      <div class="eyebrow">VISÃO GERAL</div>
+
+      <h1>Dashboard</h1>
+
+      <span> Acompanhe sua performance e resultados </span>
+    </div>
+
+    <div class="period-control">
+      <span class="period-label">Período</span>
+
+      <select [value]="periodo" (change)="alterarPeriodo($any($event.target).value)">
+        <option value="today">Hoje</option>
+        <option value="week">Semana</option>
+        <option value="month">Mês</option>
+        <option value="year">Ano</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+
+  <div class="cards">
+    @for (card of cards; track card.titulo) {
+      <div class="card">
+        <div class="card-header">
+          <small>{{ card.titulo }}</small>
+
+          <span class="card-icon">
+            @if ($index === 0) {
+              ↗
+            } @else if ($index === 1) {
+              ◇
+            } @else if ($index === 2) {
+              ◆
+            } @else {
+              ◎
+            }
+          </span>
+        </div>
+
+        <h2>{{ card.valor }}</h2>
+
+        <div class="card-footer">
+          <span class="trend"> <span>↑</span> Performance </span>
+          <span class="period">este período</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- CHARTS -->
+
+  <div class="content">
+    <section class="panel chart">
+      <div class="panel-header">
+        <div>
+          <span class="panel-eyebrow">PERFORMANCE</span>
+          <h3>Evolução do Lucro</h3>
+        </div>
+
+        <div class="chart-period">
+          <span class="active">1M</span>
+          <span>3M</span>
+          <span>6M</span>
+          <span>1A</span>
+        </div>
+      </div>
+
+      <div class="chart-placeholder">
+        <canvas
+          baseChart
+          [data]="lineChartData"
+          [type]="lineChartType"
+          [options]="lineChartOptions"
+        >
+        </canvas>
+      </div>
+    </section>
+
+    <section class="panel pie">
+      <div class="panel-header">
+        <div>
+          <span class="panel-eyebrow">DISTRIBUIÇÃO</span>
+          <h3>Resultado por Mercado</h3>
+        </div>
+
+        <button class="more-button">•••</button>
+      </div>
+
+      <div class="pie-placeholder">
+        <div class="donut" [style.background]="donutBackground">
+          <div class="donut-center">
+            <strong>100%</strong>
+            <span>Total</span>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item">
+            <span class="dot blue"></span>
+
+            <div>
+              <strong>WDO</strong>
+              <small>Dólar futuro</small>
+            </div>
+
+            <b> {{ mercados.WDO.percentual | number: '1.0-0' }}% </b>
+          </div>
+
+          <div class="legend-item">
+            <span class="dot orange"></span>
+
+            <div>
+              <strong>WIN</strong>
+              <small>Índice futuro</small>
+            </div>
+
+            <b> {{ mercados.WIN.percentual | number: '1.0-0' }}% </b>
+          </div>
+
+          <div class="legend-item">
+            <span class="dot purple"></span>
+
+            <div>
+              <strong>Internacional</strong>
+              <small>Mercados globais</small>
+            </div>
+
+            <b> {{ mercados.INTERNACIONAL.percentual | number: '1.0-0' }}% </b>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- RESUMO -->
+
+  <section class="panel resume">
+    <div class="panel-header resume-header">
+      <div>
+        <span class="panel-eyebrow">INDICADORES</span>
+        <h3>Resumo do Período</h3>
+      </div>
+
+      <span class="live-indicator">
+        <span></span>
+        Atualizado
+      </span>
+    </div>
+
+    <div class="resume-grid">
+      @for (item of resumo; track item.titulo) {
+        <div class="resume-item">
+          <small>
+            {{ item.titulo }}
+          </small>
+
+          <strong [class.loss]="item.classe == 'loss'">
+            {{ item.valor }}
+          </strong>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ÚLTIMAS OPERAÇÕES -->
+
+  <section class="panel history">
+    <div class="panel-header history-header">
+      <div>
+        <span class="panel-eyebrow">ATIVIDADE</span>
+        <h3>Últimas Operações</h3>
+      </div>
+
+      <button class="view-all">
+        Ver todas
+        <span>→</span>
+      </button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Mercado</th>
+            <th>Pontos</th>
+            <th>Resultado</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (item of operacoes; track item.id) {
+            <tr>
+              <td class="date">
+                {{ item.data | date: 'dd/MM/yyyy' : 'UTC' }}
+              </td>
+
+              <td>
+                <div class="market">
+                  <span class="market-symbol">
+                    {{ item.ativo.substring(0, 1) }}
+                  </span>
+
+                  <strong>
+                    {{ item.ativo }}
+                  </strong>
+                </div>
+              </td>
+
+              <td [class.loss]="item.pontos < 0">
+                <span class="points"> {{ item.pontos > 0 ? '+' : '' }}{{ item.pontos }} </span>
+              </td>
+
+              <td [class.loss]="item.resultado < 0">
+                <strong class="result">
+                  {{ item.resultado >= 0 ? '+' : '' }}
+                  {{ item.resultado | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+                </strong>
+              </td>
+
+              <td>
+                <span
+                  class="status"
+                  [class.gain]="item.status === 'GAIN'"
+                  [class.loss]="item.status === 'LOSS'"
+                >
+                  <span class="status-dot"></span>
+                  {{ item.status }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
