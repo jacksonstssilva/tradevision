@@ -13,9 +13,9 @@ Aplicação web desenvolvida em **Angular** e **TypeScript** para registro, orga
 
 ## Funcionalidades Planejadas / Em Implementação
 - [x] Estruturação inicial da aplicação e arquitetura de componentes
-- [ ] Registro e gerenciamento de operações
-- [ ] Organização de operações por mercado
-- [ ] Dashboard e indicadores estatísticos de desempenho
+- [x] Registro e gerenciamento de operações
+- [x] Dashboard e indicadores estatísticos de desempenho
+- [] Organização de operações por mercado
 
 ## Como executar localmente
 \`\`\`bash
